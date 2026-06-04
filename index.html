@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奖状生成器</title>
+    <style>
+        body { font-family: "PingFang SC", sans-serif; background: #f0f2f5; display: flex; flex-direction: column; align-items: center; padding: 40px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); max-width: 800px; width: 100%; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box; }
+        .preview-container { position: relative; width: 100%; border: 1px solid #eee; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+        canvas { width: 100%; height: auto; display: block; }
+        button { background: #1677ff; color: white; border: none; padding: 14px 28px; font-size: 16px; border-radius: 6px; cursor: pointer; width: 100%; transition: 0.3s; }
+        button:hover { background: #0958d9; }
+        .tip { font-size: 12px; color: #888; margin-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="margin-top:0; text-align:center;">🏆 奖状生成器</h2>
+    
+    <div class="input-group">
+        <label>姓名 / ID</label>
+        <input type="text" id="nameInput" placeholder="请输入获奖人姓名" oninput="render()">
+    </div>
+
+    <div class="preview-container">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <button onclick="download()">📥 下载高清奖状</button>
+    <p class="tip">⚠️ 请确保同目录下有 bg.jpg 文件 | 所有处理在本地浏览器完成，不上传服务器</p>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const nameInput = document.getElementById('nameInput');
+    const bgImg = new Image();
+    
+    // ⚙️ 配置区：根据你的奖状调整这些参数
+    const CONFIG = {
+        nameX: 0.27,      // 名字 X 轴比例 (0.5=正中间)
+        nameY: 0.34,     // 名字 Y 轴比例 (0.45=中偏上)
+        nameSize: 60,    // 名字字号
+        nameColor: '#000000', // 名字颜色
+        dateX: 0.85,     // 日期 X 轴比例 (0.85=右侧)
+        dateY: 0.85,     // 日期 Y 轴比例 (0.92=底部)
+        dateSize: 42,    // 【已修改】日期字号调大
+        dateColor: '#ffffff' // 【已修改】日期设置为白色
+    };
+
+    bgImg.src = 'bg.jpg'; // 确保文件名一致
+    bgImg.onload = () => render();
+
+    function render() {
+        if (!bgImg.complete) return;
+        
+        // 保持原始比例
+        canvas.width = bgImg.naturalWidth;
+        canvas.height = bgImg.naturalHeight;
+        
+        // 1. 画底图
+        ctx.drawImage(bgImg, 0, 0);
+        
+        // 2. 画名字
+        const name = nameInput.value || '姓名';
+        ctx.font = `bold ${CONFIG.nameSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.fillStyle = CONFIG.nameColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, canvas.width * CONFIG.nameX, canvas.height * CONFIG.nameY);
+        
+        // 3. 画日期 (自动获取)
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+        ctx.font = `${CONFIG.dateSize}px "PingFang SC", sans-serif`;
+        ctx.fillStyle = CONFIG.dateColor;
+        ctx.textAlign = 'right'; // 日期右对齐
+        ctx.fillText(dateStr, canvas.width * CONFIG.dateX, canvas.height * CONFIG.dateY);
+    }
+
+    function download() {
+        const link = document.createElement('a');
+        link.download = `奖状_${nameInput.value || '未命名'}_${new Date().getTime()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+</script>
+
+</body>
+</html>
